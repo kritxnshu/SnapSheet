@@ -1,4 +1,5 @@
-﻿import { PREVIEW_DPI } from './layout';
+// Embeds the print resolution in exported PNG (pHYs) and JPEG (JFIF) files so
+// print dialogs and photo labs pick the intended physical size.
 
 const PNG_SIGNATURE = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
 const PNG_CHUNK_TYPE_PHYS = new Uint8Array([112, 72, 89, 115]);
@@ -6,7 +7,7 @@ const JFIF_IDENTIFIER = [0x4a, 0x46, 0x49, 0x46, 0x00];
 
 let crcTable;
 
-const waitForBlob = (canvas, mimeType, quality) =>
+export const canvasToBlob = (canvas, mimeType, quality) =>
   new Promise((resolve, reject) => {
     canvas.toBlob(
       (blob) => {
@@ -96,7 +97,7 @@ const buildPngPhysChunk = (dpi) => {
   return chunk;
 };
 
-const applyPngResolution = (bytes, dpi) => {
+export const applyPngResolution = (bytes, dpi) => {
   const signature = bytes.slice(0, PNG_SIGNATURE.length);
 
   if (!signature.every((value, index) => value === PNG_SIGNATURE[index])) {
@@ -168,7 +169,7 @@ const buildJfifSegment = (dpi) => {
   ]);
 };
 
-const applyJpegResolution = (bytes, dpi) => {
+export const applyJpegResolution = (bytes, dpi) => {
   if (bytes[0] !== 0xff || bytes[1] !== 0xd8) {
     return bytes;
   }
@@ -207,63 +208,4 @@ const applyJpegResolution = (bytes, dpi) => {
   }
 
   return combineByteArrays([nextBytes.slice(0, 2), buildJfifSegment(dpi), nextBytes.slice(2)]);
-};
-
-export const buildExportCanvas = (stage, outputDimensions) => {
-  const targetWidth = Math.max(1, Math.round(outputDimensions.widthPx));
-  const targetHeight = Math.max(1, Math.round(outputDimensions.heightPx));
-  const stageWidth = Math.max(1, Number(stage.width()) || 1);
-  const stageHeight = Math.max(1, Number(stage.height()) || 1);
-  const sourcePixelRatio = Math.max(targetWidth / stageWidth, targetHeight / stageHeight, 1);
-  const sourceCanvas = stage.toCanvas({ pixelRatio: sourcePixelRatio });
-
-  if (sourceCanvas.width === targetWidth && sourceCanvas.height === targetHeight) {
-    return sourceCanvas;
-  }
-
-  const finalCanvas = document.createElement('canvas');
-  finalCanvas.width = targetWidth;
-  finalCanvas.height = targetHeight;
-
-  const context = finalCanvas.getContext('2d', { alpha: false });
-  context.fillStyle = '#ffffff';
-  context.fillRect(0, 0, targetWidth, targetHeight);
-  context.imageSmoothingEnabled = true;
-  context.imageSmoothingQuality = 'high';
-  context.drawImage(sourceCanvas, 0, 0, targetWidth, targetHeight);
-
-  sourceCanvas.width = 0;
-  sourceCanvas.height = 0;
-
-  return finalCanvas;
-};
-
-export const createExportBlob = async ({ canvas, format, dpi, quality = 0.98 }) => {
-  const mimeType = format === 'png' ? 'image/png' : 'image/jpeg';
-  const encodedBlob = await waitForBlob(canvas, mimeType, format === 'jpeg' ? quality : undefined);
-  const encodedBytes = new Uint8Array(await encodedBlob.arrayBuffer());
-  const bytesWithResolution = format === 'png'
-    ? applyPngResolution(encodedBytes, dpi)
-    : applyJpegResolution(encodedBytes, dpi);
-
-  return new Blob([bytesWithResolution], { type: mimeType });
-};
-
-export const downloadBlob = (blob, fileName) => {
-  const objectUrl = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = objectUrl;
-  link.download = fileName;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-
-  window.setTimeout(() => {
-    URL.revokeObjectURL(objectUrl);
-  }, 1500);
-};
-
-export const getSafeExportDpi = (dpi) => {
-  const parsed = Number(dpi) || PREVIEW_DPI;
-  return Math.max(PREVIEW_DPI, parsed);
 };

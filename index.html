@@ -2,12 +2,60 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Snapsheet</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Snapsheet: passport photos, form uploads and print sheets</title>
+    <meta
+      name="description"
+      content="Free passport and visa photos for 11 countries, exam photo and signature resizer (SSC, IBPS, UPSC, NEET, PAN), ID card copies at true size and print-ready photo sheets. Runs in your browser; photos are never uploaded."
+    />
+    <link rel="canonical" href="https://snapsheet-kritanshu.vercel.app/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Snapsheet" />
+    <meta property="og:title" content="Snapsheet: every photo, sized for where it's going" />
+    <meta property="og:description" content="Passport photos, form uploads, ID card copies and print sheets, made on your device. Free, no sign-up, nothing uploaded." />
+    <meta property="og:url" content="https://snapsheet-kritanshu.vercel.app/" />
+    <meta property="og:image" content="https://snapsheet-kritanshu.vercel.app/icons/icon-512.png" />
+    <meta name="twitter:card" content="summary" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Snapsheet",
+        "url": "https://snapsheet-kritanshu.vercel.app/",
+        "applicationCategory": "PhotographyApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires a modern web browser",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
+        "featureList": [
+          "Passport and visa photos for 11 countries",
+          "Automatic face framing and background removal",
+          "Exam photo and signature resizer for SSC, IBPS, UPSC, NEET and PAN",
+          "ID card copy at true size",
+          "Print sheets and collages up to 600 DPI"
+        ]
+      }
+    </script>
+    <meta name="theme-color" content="#ecedf0" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e0f12" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('snapsheet-theme') || localStorage.getItem('printgrid-theme');
+          var theme = stored === 'dark' || stored === 'light'
+            ? stored
+            : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          document.documentElement.dataset.theme = theme;
+        } catch (error) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
-  </html>
-
+</html>
