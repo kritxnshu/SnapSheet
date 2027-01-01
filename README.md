@@ -140,8 +140,8 @@ The card copy workflow also keeps card photos limited to the current tab and doe
 ### Run locally
 
 ```bash
-git clone https://github.com/kritxnshu/SnapSheet-2.0.git
-cd SnapSheet-2.0
+git clone https://github.com/kritxnshu/SnapSheet.git
+cd SnapSheet
 npm install
 npm run dev
 ```
@@ -327,8 +327,7 @@ Have a useful preset or feature request? Open an issue with the official specifi
 
 ## 🧑‍💻 Author
 
-Built with care by **Kritanshu Krishnan**.
-
+Made with ♥ by Kritanshu
 <div align="center">
 
 <a href="https://github.com/kritxnshu">
