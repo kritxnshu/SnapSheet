@@ -1,4 +1,4 @@
-# SnapSheet 2.0
+# SnapSheet
 
 <div align="center">
 
